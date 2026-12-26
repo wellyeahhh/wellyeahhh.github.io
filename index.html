@@ -1,0 +1,2545 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#040407" />
+  <title>made by wellyeah</title>
+  <meta name="description" content="Софт, который я создаю вместе с ИИ. Бесплатные аналоги платных программ — из идеи, а не из шаблона." />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="https://github.com/wellyeahhh.png" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="made by wellyeah" />
+  <meta property="og:description" content="Бесплатные аналоги платных программ и пет-проекты для Windows" />
+  <meta property="og:image" content="https://github.com/wellyeahhh.png" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="made by wellyeah" />
+  <meta name="twitter:description" content="Бесплатные аналоги платных программ и пет-проекты для Windows" />
+  <meta name="twitter:image" content="https://github.com/wellyeahhh.png" />
+
+  <!-- Шрифты Google Fonts: Inter, Manrope и JetBrains Mono (для 3D ASCII-фона) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;800;900&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ==========================================================================
+       БАЗОВАЯ ТЕМА И ПЕРЕМЕННЫЕ
+       ========================================================================== */
+    :root {
+      --bg: #040407;
+      --text: #ffffff;
+      --muted: #8a8a93;
+      --border: rgba(255, 255, 255, 0.08);
+      --font-display: "Inter", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-sans: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --nav-height: 64px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color-scheme: dark;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Общий стиль крупных заголовков секций */
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 6vw, 4.6rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      text-transform: lowercase;
+      line-height: 1.08;
+      color: var(--text);
+    }
+
+    /* ==========================================================================
+       ИНТЕРАКТИВНЫЙ 3D ASCII-ФОН (<canvas id="ascii-bg">)
+       ========================================================================== */
+    #ascii-bg {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+      background: #040407;
+    }
+
+    /* Компактная кнопка паузы/запуска 3D ASCII-фона в правом нижнем углу */
+    .ascii-toggle {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 90;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(5, 5, 7, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.82);
+      font-family: "JetBrains Mono", "Consolas", monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      user-select: none;
+      transition:
+        border-color 0.25s ease,
+        background-color 0.25s ease,
+        color 0.25s ease,
+        transform 0.25s var(--ease-out);
+    }
+
+    .ascii-toggle:hover {
+      color: #ffffff;
+      border-color: rgba(0, 240, 255, 0.45);
+      background: rgba(8, 12, 22, 0.86);
+      transform: translateY(-1px);
+    }
+
+    .ascii-toggle:active {
+      transform: scale(0.97);
+    }
+
+    .ascii-toggle__dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #00f0ff;
+      box-shadow: 0 0 8px #00f0ff;
+      transition: background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .ascii-toggle[aria-pressed="false"] {
+      color: var(--muted);
+    }
+
+    .ascii-toggle[aria-pressed="false"] .ascii-toggle__dot {
+      background: var(--muted);
+      box-shadow: none;
+    }
+
+    /* ==========================================================================
+       ФИКСИРОВАННАЯ ВЕРХНЯЯ ПАНЕЛЬ (NAVBAR)
+       ========================================================================== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(5, 5, 7, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar__inner {
+      max-width: 1200px;
+      height: var(--nav-height);
+      margin: 0 auto;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .navbar__brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 0.94rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      white-space: nowrap;
+      transition: opacity 0.25s ease;
+    }
+
+    .navbar__brand:hover {
+      opacity: 0.85;
+    }
+
+    /* Круглая мини-аватарка 24px с запасной монограммой */
+    .navbar__avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .navbar__avatar img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .navbar__avatar.is-fallback img {
+      display: none;
+    }
+
+    .navbar__right {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .navbar__links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .navbar__link {
+      font-size: 0.72rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      transition: color 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .navbar__link:hover {
+      color: var(--text);
+    }
+
+    .navbar__cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 18px;
+      border-radius: 9999px;
+      background: #ffffff;
+      color: #050507;
+      font-size: 0.84rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      transition: transform 0.25s var(--ease-out), background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .navbar__cta:hover {
+      background: #ececf1;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(255, 255, 255, 0.18);
+    }
+
+    .navbar__cta:active {
+      transform: scale(0.97);
+    }
+
+    /* Компактный стеклянный переключатель языка RU / EN */
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      cursor: pointer;
+      font-family: "JetBrains Mono", Consolas, monospace;
+      user-select: none;
+      transition: border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .lang-toggle:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .lang-toggle__opt {
+      padding: 4px 8px;
+      border-radius: 9999px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      transition: color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .lang-toggle__opt.is-active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       ГЛАВНЫЙ ЭКРАН (HERO, 100VH)
+       ========================================================================== */
+    main {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero {
+      position: relative;
+      z-index: 2;
+      background: transparent;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 96px 24px 56px;
+    }
+
+    /* Едва заметная радиальная вуаль под текстом для чистоты контраста */
+    .hero__content {
+      position: relative;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero__content::before {
+      content: "";
+      position: absolute;
+      inset: -240px -310px;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse 62% 60% at 50% 52%,
+        rgba(4, 4, 7, 0.84) 0%,
+        rgba(4, 4, 7, 0.54) 36%,
+        rgba(4, 4, 7, 0.20) 58%,
+        rgba(4, 4, 7, 0) 76%
+      );
+    }
+
+    .hero__title {
+      font-family: var(--font-display);
+      font-size: clamp(2.7rem, 8.2vw, 6.4rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.08;
+      padding-bottom: 0.08em;
+      text-transform: lowercase;
+      color: rgba(255, 255, 255, 0.72);
+      text-shadow:
+        0 0 36px rgba(255, 255, 255, 0.16),
+        0 8px 32px rgba(5, 5, 7, 0.75);
+      transition: color 0.55s var(--ease-out), text-shadow 0.55s var(--ease-out);
+      user-select: none;
+    }
+
+    /* При наведении на экран или скролле заголовок становится ярко-белым */
+    .hero:hover .hero__title,
+    .hero.is-engaged .hero__title {
+      color: #ffffff;
+      text-shadow:
+        0 0 52px rgba(255, 255, 255, 0.34),
+        0 8px 32px rgba(5, 5, 7, 0.8);
+    }
+
+    .hero__subtitle {
+      margin-top: 18px;
+      max-width: 600px;
+      font-size: clamp(0.98rem, 1.5vw, 1.16rem);
+      font-weight: 300;
+      line-height: 1.65;
+      letter-spacing: -0.01em;
+      color: rgba(255, 255, 255, 0.74);
+      text-shadow: 0 2px 18px rgba(5, 5, 7, 0.9);
+    }
+
+    .hero__scroll-btn {
+      margin-top: 44px;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(5, 5, 7, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      color: #ffffff;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition:
+        background-color 0.3s var(--ease-out),
+        border-color 0.3s var(--ease-out),
+        color 0.3s var(--ease-out),
+        transform 0.3s var(--ease-out);
+    }
+
+    .hero__scroll-btn svg {
+      width: 19px;
+      height: 19px;
+      transition: transform 0.3s var(--ease-out);
+    }
+
+    .hero__scroll-btn:hover {
+      background: #ffffff;
+      border-color: #ffffff;
+      color: #050507;
+      transform: translateY(3px);
+    }
+
+    .hero__scroll-btn:hover svg {
+      transform: translateY(1px);
+    }
+
+    /* ==========================================================================
+       СЕКЦИИ ПОРТФОЛИО (#projects, #about, #process, #contact, футер)
+       ========================================================================== */
+    .sections-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 120px 28px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 148px;
+    }
+
+    .portfolio-section {
+      scroll-margin-top: calc(var(--nav-height) + 40px);
+    }
+
+    .section-title--center {
+      text-align: center;
+    }
+
+    /* --------------------------------------------------------------------------
+       1. СЕКЦИЯ «МОИ ПРОЕКТЫ» И 3D-ВЕЕР КАРТОЧЕК
+       -------------------------------------------------------------------------- */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      margin-top: 52px;
+    }
+
+    .project-card {
+      border-radius: 24px;
+      background: rgba(12, 12, 16, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition:
+        transform 0.4s var(--ease-out),
+        border-color 0.4s ease,
+        box-shadow 0.4s ease;
+    }
+
+    .project-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Верхняя визуальная зона с 3D-веером из 3 слоёв */
+    .project-fan {
+      height: 224px;
+      position: relative;
+      perspective: 900px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background: radial-gradient(
+        ellipse 75% 70% at 50% 60%,
+        rgba(255, 255, 255, 0.045) 0%,
+        rgba(12, 12, 16, 0) 75%
+      );
+    }
+
+    .fan-layer {
+      width: 62%;
+      height: 142px;
+      border-radius: 14px;
+      background: #0c0e14;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      position: absolute;
+      overflow: hidden;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.58);
+      transform-style: preserve-3d;
+      transition:
+        transform 0.55s var(--ease-out),
+        opacity 0.45s ease,
+        border-color 0.4s ease;
+    }
+
+    .fan-layer--left {
+      z-index: 1;
+      opacity: 0.72;
+      transform: translate3d(-24px, 12px, -40px) rotate(-6deg) scale(0.88);
+    }
+
+    .fan-layer--right {
+      z-index: 2;
+      opacity: 0.72;
+      transform: translate3d(24px, 12px, -40px) rotate(6deg) scale(0.88);
+    }
+
+    .fan-layer--center {
+      z-index: 3;
+      transform: translate3d(0, 6px, 0);
+    }
+
+    .project-card:hover .fan-layer--left {
+      opacity: 0.96;
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translate3d(-58px, 6px, -18px) rotate(-12deg) rotateY(12deg) scale(0.92);
+    }
+
+    .project-card:hover .fan-layer--right {
+      opacity: 0.96;
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translate3d(58px, 6px, -18px) rotate(12deg) rotateY(-12deg) scale(0.92);
+    }
+
+    .project-card:hover .fan-layer--center {
+      border-color: rgba(255, 255, 255, 0.24);
+      transform: translate3d(0, -4px, 18px) scale(1.04);
+    }
+
+    /* Класс для реального скриншота (если раскомментировать <img>) */
+    .fan-layer__img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: inherit;
+    }
+
+    /* CSS-макеты тёмных окон внутри 3D-веера */
+    .mock-win {
+      width: 100%;
+      height: 100%;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      background: linear-gradient(155deg, #12151f 0%, #090b10 100%);
+    }
+
+    .mock-win--cyan {
+      background: radial-gradient(circle at 75% 75%, rgba(34, 211, 238, 0.22), transparent 62%),
+        linear-gradient(155deg, #101824 0%, #090b10 100%);
+    }
+
+    .mock-win--violet {
+      background: radial-gradient(circle at 25% 70%, rgba(168, 85, 247, 0.22), transparent 60%),
+        linear-gradient(155deg, #171224 0%, #090b10 100%);
+    }
+
+    .mock-win--pink {
+      background: radial-gradient(circle at 70% 35%, rgba(244, 114, 182, 0.2), transparent 58%),
+        linear-gradient(155deg, #1d121c 0%, #090b10 100%);
+    }
+
+    .mock-win__bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.58rem;
+      color: rgba(255, 255, 255, 0.45);
+      font-family: "JetBrains Mono", Consolas, monospace;
+      letter-spacing: 0.04em;
+    }
+
+    .mock-win__dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .mock-win__dots span {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .mock-win__hero {
+      margin: auto 0;
+      text-align: center;
+    }
+
+    .mock-win__label {
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .mock-win__sub {
+      margin-top: 2px;
+      font-size: 0.56rem;
+      color: rgba(255, 255, 255, 0.46);
+    }
+
+    .mock-win__bar-row {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      justify-content: center;
+      height: 12px;
+    }
+
+    .mock-win__bar-row span {
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .mock-win__bar-row span:nth-child(1) { width: 28%; background: rgba(255, 255, 255, 0.35); }
+    .mock-win__bar-row span:nth-child(2) { width: 18%; }
+    .mock-win__bar-row span:nth-child(3) { width: 22%; }
+
+    /* Мини-сетка карточек для Workshop */
+    .mock-catalog {
+      width: 100%;
+      height: 100%;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: 1fr 1fr;
+      gap: 6px;
+      background: linear-gradient(155deg, #10121a 0%, #08090e 100%);
+    }
+
+    .mock-tile {
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mock-tile--a { background: linear-gradient(135deg, #1e3a8a, #0e7490); }
+    .mock-tile--b { background: linear-gradient(135deg, #581c87, #be185d); }
+    .mock-tile--c { background: linear-gradient(135deg, #0f172a, #1d4ed8); }
+    .mock-tile--d { background: linear-gradient(135deg, #312e81, #0891b2); }
+
+    .mock-tile::after {
+      content: "";
+      position: absolute;
+      left: 6px;
+      right: 14px;
+      bottom: 6px;
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    /* Геометрические макеты для «Скоро новый проект» */
+    .mock-geo {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: linear-gradient(155deg, #111218 0%, #07080c 100%);
+    }
+
+    .mock-geo__ring {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mock-geo__ring::before {
+      content: "";
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      transform: rotate(45deg);
+    }
+
+    .mock-geo__lines {
+      width: 68%;
+      height: 62%;
+      border-radius: 10px;
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 14px;
+    }
+
+    .mock-geo__lines span {
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .mock-geo__lines span:nth-child(2) { width: 65%; }
+    .mock-geo__lines span:nth-child(3) { width: 42%; }
+
+    .project-card__body {
+      padding: 26px 26px 28px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .project-card__meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .project-card__eyebrow {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .project-card__meta .project-card__eyebrow {
+      margin-bottom: 0;
+    }
+
+    .project-card__stats {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.7rem;
+      color: rgba(255, 255, 255, 0.8);
+      padding: 2px 9px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      white-space: nowrap;
+    }
+
+    .project-card__stats[hidden] {
+      display: none;
+    }
+
+    .project-card__title {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    .project-card__desc {
+      margin-top: 10px;
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .project-card__links {
+      margin-top: auto;
+      padding-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .project-link {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.86);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.25s ease, transform 0.25s var(--ease-out);
+    }
+
+    .project-link:hover {
+      color: #ffffff;
+      transform: translateX(2px);
+    }
+
+    .project-link--muted {
+      color: var(--muted);
+    }
+
+    .project-link--muted:hover {
+      color: #ffffff;
+    }
+
+    /* --------------------------------------------------------------------------
+       2. СЕКЦИЯ «ОБО МНЕ» (ЖУРНАЛЬНАЯ ТАБЛИЦА СО СТРОКАМИ)
+       -------------------------------------------------------------------------- */
+    .about-head {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: 36px;
+      align-items: end;
+      margin-bottom: 52px;
+    }
+
+    .about-intro {
+      font-size: 1.04rem;
+      line-height: 1.68;
+      color: var(--muted);
+      max-width: 56ch;
+    }
+
+    .about-list {
+      background: rgba(12, 12, 16, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      overflow: hidden;
+    }
+
+    .about-row {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr) auto;
+      gap: 24px;
+      align-items: center;
+      padding: 24px 28px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      transition: background-color 0.3s ease;
+    }
+
+    .about-row:last-child {
+      border-bottom: none;
+    }
+
+    .about-row:hover {
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .about-row__title,
+    .about-row__desc,
+    .about-row__badge {
+      transition: transform 0.32s var(--ease-out), color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .about-row:hover .about-row__title,
+    .about-row:hover .about-row__desc,
+    .about-row:hover .about-row__badge {
+      transform: translateX(6px);
+    }
+
+    .about-row__title {
+      font-family: var(--font-display);
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      text-transform: lowercase;
+      color: var(--text);
+    }
+
+    .about-row__desc {
+      font-size: 0.94rem;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .about-row__badge {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.8);
+      padding: 6px 12px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      white-space: nowrap;
+    }
+
+    a.about-row__badge:hover {
+      color: #050507;
+      background: #ffffff;
+      border-color: #ffffff;
+    }
+
+    /* --------------------------------------------------------------------------
+       3. СЕКЦИЯ «КАК Я РАБОТАЮ» (4 ШАГА + СТРОКА ФАКТОВ)
+       -------------------------------------------------------------------------- */
+    .process-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+      margin-top: 52px;
+    }
+
+    .process-card {
+      padding: 28px 24px;
+      border-radius: 22px;
+      background: rgba(12, 12, 16, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition:
+        transform 0.35s var(--ease-out),
+        border-color 0.35s ease,
+        background-color 0.35s ease;
+    }
+
+    .process-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(255, 255, 255, 0.22);
+      background: rgba(18, 18, 24, 0.86);
+    }
+
+    .process-card__num {
+      font-family: var(--font-display);
+      font-size: clamp(2.6rem, 4.2vw, 3.6rem);
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      line-height: 1;
+      color: rgba(255, 255, 255, 0.84);
+      transition: color 0.35s ease;
+    }
+
+    .process-card:hover .process-card__num {
+      color: #ffffff;
+    }
+
+    .process-card__title {
+      margin-top: 22px;
+      font-family: var(--font-display);
+      font-size: 1.24rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: rgba(255, 255, 255, 0.92);
+      transition: color 0.35s ease;
+    }
+
+    .process-card:hover .process-card__title {
+      color: #ffffff;
+    }
+
+    .process-card__desc {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .process-facts {
+      margin-top: 40px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 22px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .process-facts__star {
+      color: rgba(255, 255, 255, 0.55);
+      margin-right: 6px;
+    }
+
+    /* --------------------------------------------------------------------------
+       4. ФИНАЛЬНАЯ СЕКЦИЯ «ЕСТЬ ИДЕЯ?» И ФУТЕР
+       -------------------------------------------------------------------------- */
+    .contact-section {
+      padding: 64px 0 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .contact__title {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 7.2vw, 6rem);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.04;
+      text-transform: lowercase;
+      color: #ffffff;
+    }
+
+    .contact__subtitle {
+      margin-top: 20px;
+      max-width: 560px;
+      font-size: clamp(0.98rem, 1.4vw, 1.12rem);
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .contact__actions {
+      margin-top: 40px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .contact-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 15px 28px;
+      border-radius: 9999px;
+      background: #ffffff;
+      color: #050507;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      transition:
+        transform 0.28s var(--ease-out),
+        box-shadow 0.28s ease,
+        background-color 0.25s ease;
+    }
+
+    .contact-pill:hover {
+      background: #f2f2f6;
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 12px 30px rgba(255, 255, 255, 0.2);
+    }
+
+    .contact-pill:active {
+      transform: scale(0.98);
+    }
+
+    .site-footer {
+      margin-top: 88px;
+      padding: 28px 0 44px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* Адаптивность новых секций */
+    @media (max-width: 980px) {
+      .projects-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .process-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 860px) {
+      .about-head {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .about-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 20px 22px;
+      }
+
+      .about-row__badge {
+        justify-self: start;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .contact__actions {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .process-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ==========================================================================
+       АДАПТИВНОСТЬ
+       ========================================================================== */
+    /* Плавное появление блоков при прокрутке (без конфликта с :hover) */
+    .reveal {
+      transition:
+        opacity 0.7s var(--ease-out),
+        transform 0.7s var(--ease-out);
+    }
+
+    .reveal:not(.is-visible) {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+
+    .reveal.is-staggered {
+      transition-delay: var(--reveal-delay, 0ms);
+    }
+
+    @media (max-width: 680px) {
+      .navbar__inner {
+        padding: 0 18px;
+      }
+
+      .navbar__right {
+        gap: 10px;
+      }
+
+      .navbar__links {
+        display: none;
+      }
+
+      .hero {
+        padding: 88px 20px 48px;
+      }
+
+      .hero__content::before {
+        inset: -110px -48px;
+      }
+
+      .hero__scroll-btn {
+        margin-top: 34px;
+        width: 48px;
+        height: 48px;
+      }
+
+      .sections-shell {
+        padding: 88px 20px 120px;
+        gap: 80px;
+      }
+
+      .ascii-toggle {
+        right: 16px;
+        bottom: 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .reveal:not(.is-visible) {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Полноэкранный интерактивный 3D ASCII-фон (чистый HTML5 Canvas) -->
+  <canvas id="ascii-bg" aria-hidden="true"></canvas>
+
+  <!-- ========================================================================
+       ФИКСИРОВАННАЯ ВЕРХНЯЯ ПАНЕЛЬ (NAVBAR)
+       ======================================================================== -->
+  <header class="navbar">
+    <div class="navbar__inner">
+      <a href="#top" class="navbar__brand">
+        <!-- Мини-аватарка 24px (запасная буква «w», если картинка не загрузится) -->
+        <span class="navbar__avatar" aria-hidden="true">
+          w
+          <img
+            src="https://github.com/wellyeahhh.png"
+            alt="wellyeah"
+            onerror="this.parentElement.classList.add('is-fallback')"
+          />
+        </span>
+        <span>made by wellyeah</span>
+      </a>
+
+      <div class="navbar__right">
+        <nav aria-label="Основная навигация">
+          <ul class="navbar__links">
+            <li><a href="#projects" class="navbar__link" data-i18n="nav.projects">ПРОЕКТЫ</a></li>
+            <li><a href="#about" class="navbar__link" data-i18n="nav.about">ОБО МНЕ</a></li>
+            <li><a href="#process" class="navbar__link" data-i18n="nav.process">КАК РАБОТАЮ</a></li>
+          </ul>
+        </nav>
+
+        <!-- Переключатель языка RU / EN -->
+        <button type="button" class="lang-toggle" id="langToggleBtn" aria-label="Switch language">
+          <span class="lang-toggle__opt is-active" data-lang-opt="ru">RU</span>
+          <span class="lang-toggle__opt" data-lang-opt="en">EN</span>
+        </button>
+
+        <a href="#contact" class="navbar__cta" data-i18n="nav.contact">Написать</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ======================================================================
+         ГЛАВНЫЙ ЭКРАН (HERO, 100VH)
+         ====================================================================== -->
+    <section id="top" class="hero">
+      <div class="hero__content">
+        <h1 class="hero__title">made by wellyeah</h1>
+        <p class="hero__subtitle" data-i18n-html="hero.subtitle">
+          Софт, который я создаю вместе с ИИ.<br />
+          Бесплатные аналоги платных программ — из идеи, а не из шаблона.
+        </p>
+
+        <a href="#projects" class="hero__scroll-btn" id="heroScrollBtn" aria-label="Перейти к проектам">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <polyline points="18 13 12 19 6 13"></polyline>
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ОСНОВНЫЕ СЕКЦИИ ПОРТФОЛИО
+         ====================================================================== -->
+    <div class="sections-shell">
+
+      <!-- 1. СЕКЦИЯ «МОИ ПРОЕКТЫ» -->
+      <section id="projects" class="portfolio-section" aria-labelledby="projects-title">
+        <h2 id="projects-title" class="section-title section-title--center reveal" data-i18n="projects.title">мои проекты</h2>
+
+        <div class="projects-grid">
+
+          <!-- Карточка 1: WellPaper -->
+          <article class="project-card reveal is-staggered" style="--reveal-delay: 0ms;">
+            <div class="project-fan" aria-hidden="true">
+              <div class="fan-layer fan-layer--left">
+                <div class="mock-win mock-win--violet">
+                  <div class="mock-win__bar"><span>LIVE PHOTO</span><div class="mock-win__dots"><span></span><span></span></div></div>
+                  <div class="mock-win__hero">
+                    <div class="mock-win__label">2.5D</div>
+                    <div class="mock-win__sub" data-i18n="wp.mock.parallax">параллакс</div>
+                  </div>
+                  <div class="mock-win__bar-row"><span></span><span></span><span></span></div>
+                </div>
+              </div>
+
+              <div class="fan-layer fan-layer--right">
+                <div class="mock-win mock-win--pink">
+                  <div class="mock-win__bar"><span>GAME MODE</span><div class="mock-win__dots"><span></span><span></span></div></div>
+                  <div class="mock-win__hero">
+                    <div class="mock-win__label">0% CPU</div>
+                    <div class="mock-win__sub" data-i18n="wp.mock.autopause">автопауза</div>
+                  </div>
+                  <div class="mock-win__bar-row"><span></span><span></span><span></span></div>
+                </div>
+              </div>
+
+              <!-- Центральное превью WellPaper.
+                   Чтобы вставить реальный скриншот:
+                   1) Положите файл wellpaper-preview.png рядом с index.html.
+                   2) Раскомментируйте строку <img> ниже и удалите блок <div class="mock-win ...">.
+              -->
+              <div class="fan-layer fan-layer--center">
+                <!-- <img src="wellpaper-preview.png" alt="Скриншот WellPaper 1.1" class="fan-layer__img" /> -->
+                <div class="mock-win mock-win--cyan">
+                  <div class="mock-win__bar"><span>WELLPAPER 1.1</span><div class="mock-win__dots"><span></span><span></span><span></span></div></div>
+                  <div class="mock-win__hero">
+                    <div class="mock-win__label">WellPaper</div>
+                    <div class="mock-win__sub" data-i18n="wp.mock.scenes">15 HTML-сцен</div>
+                  </div>
+                  <div class="mock-win__bar-row"><span></span><span></span><span></span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="project-card__body">
+              <div class="project-card__meta">
+                <span class="project-card__eyebrow" id="wellpaperMeta">v1.1 · Windows 10/11</span>
+                <span class="project-card__stats" id="wellpaperStats" hidden></span>
+              </div>
+              <h3 class="project-card__title">WellPaper</h3>
+              <p class="project-card__desc" data-i18n="wp.desc">
+                Бесплатный аналог Wallpaper Engine. 15 HTML-сцен, Live Photo с 2.5D-параллаксом и игровой режим.
+              </p>
+              <div class="project-card__links">
+                <a href="https://github.com/wellyeahhh/WellPaper/releases" target="_blank" rel="noopener noreferrer" class="project-link" id="wellpaperDownloadLink">Скачать v1.1 →</a>
+                <a href="https://github.com/wellyeahhh/WellPaper" target="_blank" rel="noopener noreferrer" class="project-link project-link--muted">GitHub ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Карточка 2: WellPaper Workshop -->
+          <article class="project-card reveal is-staggered" style="--reveal-delay: 90ms;">
+            <div class="project-fan" aria-hidden="true">
+              <div class="fan-layer fan-layer--left">
+                <div class="mock-catalog">
+                  <div class="mock-tile mock-tile--c"></div>
+                  <div class="mock-tile mock-tile--b"></div>
+                  <div class="mock-tile mock-tile--a"></div>
+                  <div class="mock-tile mock-tile--d"></div>
+                </div>
+              </div>
+
+              <div class="fan-layer fan-layer--right">
+                <div class="mock-catalog">
+                  <div class="mock-tile mock-tile--b"></div>
+                  <div class="mock-tile mock-tile--d"></div>
+                  <div class="mock-tile mock-tile--c"></div>
+                  <div class="mock-tile mock-tile--a"></div>
+                </div>
+              </div>
+
+              <div class="fan-layer fan-layer--center">
+                <div class="mock-catalog">
+                  <div class="mock-tile mock-tile--a"></div>
+                  <div class="mock-tile mock-tile--b"></div>
+                  <div class="mock-tile mock-tile--d"></div>
+                  <div class="mock-tile mock-tile--c"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="project-card__body">
+              <span class="project-card__eyebrow" data-i18n="ws.eyebrow">онлайн-каталог</span>
+              <h3 class="project-card__title">WellPaper Workshop</h3>
+              <p class="project-card__desc" data-i18n="ws.desc">
+                Открытая мастерская живых обоев на базе GitHub: загрузка в 1 клик, обложки, теги и категории.
+              </p>
+              <div class="project-card__links">
+                <a href="https://github.com/wellyeahhh/WellPaper-Workshop" target="_blank" rel="noopener noreferrer" class="project-link" data-i18n="ws.link">Открыть каталог →</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Карточка 3: Скоро новый проект -->
+          <article class="project-card reveal is-staggered" style="--reveal-delay: 180ms;">
+            <div class="project-fan" aria-hidden="true">
+              <div class="fan-layer fan-layer--left">
+                <div class="mock-geo">
+                  <div class="mock-geo__lines">
+                    <span></span><span></span><span></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="fan-layer fan-layer--right">
+                <div class="mock-geo">
+                  <div class="mock-geo__lines">
+                    <span></span><span></span><span></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="fan-layer fan-layer--center">
+                <div class="mock-geo">
+                  <div class="mock-geo__ring"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="project-card__body">
+              <span class="project-card__eyebrow" data-i18n="soon.eyebrow">в разработке</span>
+              <h3 class="project-card__title" data-i18n="soon.title">Скоро новый проект</h3>
+              <p class="project-card__desc" data-i18n="soon.desc">
+                Новая бесплатная утилита для Windows — следи за обновлениями и релизами на моём GitHub.
+              </p>
+              <div class="project-card__links">
+                <a href="https://github.com/wellyeahhh" target="_blank" rel="noopener noreferrer" class="project-link project-link--muted">GitHub ↗</a>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- 2. СЕКЦИЯ «ОБО МНЕ» -->
+      <section id="about" class="portfolio-section" aria-labelledby="about-title">
+        <div class="about-head">
+          <h2 id="about-title" class="section-title reveal" data-i18n="about.title">обо мне</h2>
+          <p class="about-intro reveal is-staggered" style="--reveal-delay: 80ms;" data-i18n="about.intro">
+            Я wellyeah, мне 16 лет. Ковыряюсь в разработке как хобби с 2020 года и воплощаю идеи вместе с Google Antigravity. Люблю брать популярные платные программы и делать их бесплатные, чистые аналоги для Windows.
+          </p>
+        </div>
+
+        <div class="about-list">
+          <div class="about-row reveal is-staggered" style="--reveal-delay: 0ms;">
+            <span class="about-row__title" data-i18n="about.r1.title">десктоп-софт</span>
+            <p class="about-row__desc" data-i18n="about.r1.desc">Нативные программы для Windows 10/11 с тёмным UI и низкой нагрузкой на ПК</p>
+            <span class="about-row__badge">C# · .NET 10 · WPF</span>
+          </div>
+
+          <div class="about-row reveal is-staggered" style="--reveal-delay: 50ms;">
+            <span class="about-row__title" data-i18n="about.r2.title">веб и визуал</span>
+            <p class="about-row__desc" data-i18n="about.r2.desc">Интерактивные сцены на Canvas, WebView2, плавные анимации и чистый интерфейс</p>
+            <span class="about-row__badge">HTML · CSS · JS</span>
+          </div>
+
+          <div class="about-row reveal is-staggered" style="--reveal-delay: 100ms;">
+            <span class="about-row__title" data-i18n="about.r3.title">ии-разработка</span>
+            <p class="about-row__desc" data-i18n="about.r3.desc">Выступаю режиссёром и тестировщиком: продумываю логику и довожу проекты до релиза</p>
+            <span class="about-row__badge">Google Antigravity</span>
+          </div>
+
+          <div class="about-row reveal is-staggered" style="--reveal-delay: 150ms;">
+            <span class="about-row__title" data-i18n="about.r4.title">сборка и релизы</span>
+            <p class="about-row__desc" data-i18n="about.r4.desc">Полноценные автономные установщики и открытый исходный код для всех</p>
+            <span class="about-row__badge">Inno Setup · GitHub</span>
+          </div>
+
+          <div class="about-row reveal is-staggered" style="--reveal-delay: 200ms;">
+            <span class="about-row__title" data-i18n="about.r5.title">своя идея</span>
+            <p class="about-row__desc" data-i18n="about.r5.desc">Есть мысль, какую платную прогу стоит сделать бесплатной? Напиши — обсудим</p>
+            <a href="#contact" class="about-row__badge" data-i18n="about.r5.cta">написать →</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. СЕКЦИЯ «КАК Я РАБОТАЮ» -->
+      <section id="process" class="portfolio-section" aria-labelledby="process-title">
+        <h2 id="process-title" class="section-title reveal" data-i18n="process.title">как я работаю</h2>
+
+        <div class="process-grid">
+          <article class="process-card reveal is-staggered" style="--reveal-delay: 0ms;">
+            <div class="process-card__num">01</div>
+            <h3 class="process-card__title" data-i18n="process.s1.title">Идея</h3>
+            <p class="process-card__desc" data-i18n="process.s1.desc">Нахожу полезную платную программу или неудобную задачу и придумываю, как сделать лёгкий бесплатный аналог.</p>
+          </article>
+
+          <article class="process-card reveal is-staggered" style="--reveal-delay: 80ms;">
+            <div class="process-card__num">02</div>
+            <h3 class="process-card__title" data-i18n="process.s2.title">Прототип</h3>
+            <p class="process-card__desc" data-i18n="process.s2.desc">Продумываю чистый тёмный интерфейс и собираю рабочий фундамент вместе с Google Antigravity.</p>
+          </article>
+
+          <article class="process-card reveal is-staggered" style="--reveal-delay: 160ms;">
+            <div class="process-card__num">03</div>
+            <h3 class="process-card__title" data-i18n="process.s3.title">Полировка</h3>
+            <p class="process-card__desc" data-i18n="process.s3.desc">Лично тестирую каждую мелочь, ловлю баги, добавляю плавность и убираю лишнюю нагрузку на ПК.</p>
+          </article>
+
+          <article class="process-card reveal is-staggered" style="--reveal-delay: 240ms;">
+            <div class="process-card__num">04</div>
+            <h3 class="process-card__title" data-i18n="process.s4.title">Релиз</h3>
+            <p class="process-card__desc" data-i18n="process.s4.desc">Собираю удобный установщик и выкладываю проект в открытый доступ на GitHub для всех.</p>
+          </article>
+        </div>
+
+        <div class="process-facts reveal">
+          <span><span class="process-facts__star">✦</span><span data-i18n="facts.1">с 2020 года</span></span>
+          <span><span class="process-facts__star">✦</span><span data-i18n="facts.2">полностью бесплатно</span></span>
+          <span><span class="process-facts__star">✦</span><span data-i18n="facts.3">открытый код</span></span>
+          <span><span class="process-facts__star">✦</span><span data-i18n="facts.4">без рекламы</span></span>
+        </div>
+      </section>
+
+      <!-- 4. ФИНАЛЬНАЯ СЕКЦИЯ «ЕСТЬ ИДЕЯ?» И ФУТЕР -->
+      <section id="contact" class="portfolio-section contact-section" aria-labelledby="contact-title">
+        <h2 id="contact-title" class="contact__title reveal" data-i18n="contact.title">есть идея?</h2>
+        <p class="contact__subtitle reveal is-staggered" style="--reveal-delay: 80ms;" data-i18n="contact.subtitle">
+          Напиши, если есть идея для нового софта, фичи в WellPaper или просто пообщаться.
+        </p>
+
+        <div class="contact__actions reveal is-staggered" style="--reveal-delay: 160ms;">
+          <a href="https://discord.com/users/966395042136752219" target="_blank" rel="noopener noreferrer" class="contact-pill" data-i18n="contact.discord">Написать в Discord ↗</a>
+          <a href="https://github.com/wellyeahhh" target="_blank" rel="noopener noreferrer" class="contact-pill">GitHub ↗</a>
+          <a href="https://github.com/wellyeahhh/WellPaper/releases" target="_blank" rel="noopener noreferrer" class="contact-pill" data-i18n="contact.download">Скачать WellPaper ↗</a>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        made by wellyeah · 2026
+      </footer>
+
+    </div>
+
+  </main>
+
+  <!-- Кнопка паузы / запуска 3D ASCII-фона -->
+  <button
+    type="button"
+    class="ascii-toggle"
+    id="asciiToggleBtn"
+    aria-pressed="true"
+    aria-label="Пауза или запуск 3D ASCII-фона"
+  >
+    <span class="ascii-toggle__dot" aria-hidden="true"></span>
+    <span id="asciiToggleLabel">ASCII: ВКЛ</span>
+  </button>
+
+  <!-- ========================================================================
+       СКРИПТ: ПОЛНОЭКРАННЫЙ 3D ASCII-АРТ (ЖИДКИЙ 3D-ТОР + КОСМИЧЕСКИЙ ПОТОК)
+       ======================================================================== -->
+  <script>
+    (function () {
+      // Общая скорость анимации ASCII-фона (меньше = спокойнее; 1.0 — исходная быстрая, 0.28 — плавное «дыхание»)
+      const ANIMATION_SPEED = 0.28;
+
+      const hero = document.querySelector(".hero");
+      const canvas = document.getElementById("ascii-bg");
+      const toggleBtn = document.getElementById("asciiToggleBtn");
+      const toggleLabel = document.getElementById("asciiToggleLabel");
+
+      // Активируем ярко-белый заголовок в Hero при начале прокрутки
+      const syncHeroState = () => {
+        if (hero) {
+          hero.classList.toggle("is-engaged", window.scrollY > 20);
+        }
+      };
+      window.addEventListener("scroll", syncHeroState, { passive: true });
+      syncHeroState();
+
+      if (!canvas || !canvas.getContext) return;
+      const ctx = canvas.getContext("2d", { alpha: false });
+
+      /* ======================================================================
+         ГЛАВНЫЕ НАСТРОЙКИ ASCII-РЕНДЕРА (легко подкрутить под себя)
+         ====================================================================== */
+      const CONFIG = {
+        cellWDesktop: 10,              // Шаг ячейки по ширине на ПК (px)
+        cellHDesktop: 15,              // Шаг ячейки по высоте на ПК (px)
+        cellWMobile: 11,               // Шаг ячейки по ширине на телефоне (px)
+        cellHMobile: 16,               // Шаг ячейки по высоте на телефоне (px)
+        fontSize: 13,                  // Размер моноширинного шрифта
+        asciiRamp: "  .:-=+*#%@",      // Градация плотности от темноты к 3D-бликам
+        glitchChars: "@#$%&*+",        // Перебор символов под курсором и на импульсе
+        sparkChars: ["·", "*", "+"],   // Редкие мерцающие ASCII-искры на фоне
+        sculptureSpeed: 0.65 * ANIMATION_SPEED, // Скорость вращения и «дыхания» 3D-скульптуры
+        fluidSpeed: 0.42 * ANIMATION_SPEED,     // Скорость космических волн вокруг
+        targetFps: 26,                          // Комфортные ~24–30 FPS без ряби в глазах
+        baseOpacity: 0.78,                      // Смягчённая яркость фона для комфорта глаз
+        bgColor: "#040407",                     // Единый угольно-чёрный фон (#040407)
+        scrollMinOpacity: 0.20,                 // Приглушение при скролле вниз (~0.18–0.22)
+        cursorRadius: 150,                      // Радиус светового источника курсора (px)
+        trailLifetime: 1.15,                    // Время затухания шлейфа курсора (сек)
+        trailMaxPoints: 16,                     // Кол-во точек в шлейфе курсора
+        shockwaveLife: 2.8,                     // Длительность круговой волны клика (сек)
+        shockwaveMaxCount: 5,                   // Максимум одновременных волн
+        atlasCell: 28,                          // Размер ячейки предзапечённого атласа
+        // 14-ступенчатая сочная неоновая палитра
+        paletteTiers: [
+          { fill: "#1e3a8a", glow: "#1e3a8a", blur: 2 }, // 0: глубокий тёмно-синий
+          { fill: "#1d4ed8", glow: "#2563eb", blur: 2 }, // 1: кобальт
+          { fill: "#2563eb", glow: "#3b82f6", blur: 3 }, // 2: яркий синий
+          { fill: "#0ea5e9", glow: "#38bdf8", blur: 3 }, // 3: небесный
+          { fill: "#38bdf8", glow: "#38bdf8", blur: 4 }, // 4: холодный голубой
+          { fill: "#22d3ee", glow: "#22d3ee", blur: 4 }, // 5: яркий бирюзовый
+          { fill: "#6366f1", glow: "#818cf8", blur: 4 }, // 6: индиго
+          { fill: "#8b5cf6", glow: "#a78bfa", blur: 4 }, // 7: фиолетовый
+          { fill: "#a855f7", glow: "#a855f7", blur: 5 }, // 8: насыщенный фиолетовый
+          { fill: "#c084fc", glow: "#c084fc", blur: 5 }, // 9: сиреневый неон
+          { fill: "#e879f9", glow: "#e879f9", blur: 5 }, // 10: маджента
+          { fill: "#f472b6", glow: "#f472b6", blur: 5 }, // 11: мягкий неоново-розовый
+          { fill: "#dbeafe", glow: "#38bdf8", blur: 4 }, // 12: мягкий ледяной
+          { fill: "#e6eef8", glow: "#7dd3fc", blur: 4 }  // 13: смягчённый светлый блик (не бьёт по глазам)
+        ]
+      };
+
+      const FONT_FAMILY = '"JetBrains Mono", "Consolas", monospace';
+      const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // ----------------------------------------------------------------------
+      // ПРЕДЗАПЕЧЁННЫЙ АТЛАС СИМВОЛОВ (БЕЗ shadowBlur В ОСНОВНОМ ЦИКЛЕ)
+      // ----------------------------------------------------------------------
+      const uniqueGlyphs = [];
+      const glyphIndex = Object.create(null);
+      const registerGlyphs = (list) => {
+        for (let i = 0; i < list.length; i++) {
+          const ch = list[i];
+          if (ch !== " " && glyphIndex[ch] === undefined) {
+            glyphIndex[ch] = uniqueGlyphs.length;
+            uniqueGlyphs.push(ch);
+          }
+        }
+      };
+      registerGlyphs(CONFIG.asciiRamp);
+      registerGlyphs(CONFIG.glitchChars);
+      registerGlyphs(CONFIG.sparkChars);
+
+      const tierCount = CONFIG.paletteTiers.length;
+      const atlasCell = CONFIG.atlasCell;
+      const glyphAtlas = document.createElement("canvas");
+      glyphAtlas.width = uniqueGlyphs.length * atlasCell;
+      glyphAtlas.height = tierCount * atlasCell;
+      const atlasCtx = glyphAtlas.getContext("2d");
+
+      const bakeAtlas = () => {
+        atlasCtx.clearRect(0, 0, glyphAtlas.width, glyphAtlas.height);
+        atlasCtx.font = `600 ${CONFIG.fontSize + 4}px ${FONT_FAMILY}`;
+        atlasCtx.textAlign = "center";
+        atlasCtx.textBaseline = "middle";
+
+        for (let ti = 0; ti < tierCount; ti++) {
+          const tier = CONFIG.paletteTiers[ti];
+          atlasCtx.fillStyle = tier.fill;
+          atlasCtx.shadowColor = tier.glow;
+          atlasCtx.shadowBlur = tier.blur;
+          const cy = ti * atlasCell + atlasCell * 0.5;
+          for (let gi = 0; gi < uniqueGlyphs.length; gi++) {
+            const cx = gi * atlasCell + atlasCell * 0.5;
+            atlasCtx.fillText(uniqueGlyphs[gi], cx, cy);
+          }
+        }
+        atlasCtx.shadowBlur = 0;
+      };
+
+      const rampIndices = Array.from(CONFIG.asciiRamp, (ch) => (ch === " " ? -1 : glyphIndex[ch]));
+      const glitchIndices = Array.from(CONFIG.glitchChars, (ch) => glyphIndex[ch]);
+      const sparkIndices = CONFIG.sparkChars.map((ch) => glyphIndex[ch]);
+      const rampLen = rampIndices.length;
+      const glitchLen = glitchIndices.length;
+
+      // ----------------------------------------------------------------------
+      // СОСТОЯНИЕ ЭКРАНА, Z-БУФЕР СКУЛЬПТУРЫ, ШЛЕЙФ И ВОЛНЫ КЛИКА
+      // ----------------------------------------------------------------------
+      let width = 1;
+      let height = 1;
+      let dpr = 1;
+      let isMobile = false;
+      let cellW = CONFIG.cellWDesktop;
+      let cellH = CONFIG.cellHDesktop;
+      let cols = 1;
+      let rows = 1;
+      let totalCells = 1;
+      let drawGlyphSize = 18;
+
+      let zBuf = new Float32Array(1);
+      let lumBuf = new Float32Array(1);
+      let hueBuf = new Float32Array(1);
+
+      const trail = [];
+      const shockwaves = [];
+
+      const mouse = {
+        active: false,
+        nx: 0, ny: 0,
+        snx: 0, sny: 0,
+        px: -9999, py: -9999,
+        lastPx: -9999, lastPy: -9999,
+        lastTimeMs: 0
+      };
+
+      let targetScroll = 0;
+      let smoothScroll = 0;
+      let simTime = 0;
+
+      const smoothstep = (e0, e1, x) => {
+        const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+        return t * t * (3 - 2 * t);
+      };
+
+      const updateScrollTarget = () => {
+        const vh = Math.max(window.innerHeight, 1);
+        targetScroll = Math.max(0, Math.min(window.scrollY / vh, 1.3));
+      };
+      window.addEventListener("scroll", updateScrollTarget, { passive: true });
+      updateScrollTarget();
+      smoothScroll = targetScroll;
+
+      const isInteractiveUI = (target) => {
+        return !!(target && typeof target.closest === "function" && target.closest("a, button, .navbar"));
+      };
+
+      const resize = () => {
+        width = Math.max(window.innerWidth, 1);
+        height = Math.max(window.innerHeight, 1);
+        isMobile = width < 680;
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+
+        cellW = isMobile ? CONFIG.cellWMobile : CONFIG.cellWDesktop;
+        cellH = isMobile ? CONFIG.cellHMobile : CONFIG.cellHDesktop;
+        // Гарантированное покрытие 100% площади экрана от верха до самого низа
+        cols = Math.ceil(width / cellW);
+        rows = Math.ceil(height / cellH);
+        totalCells = cols * rows;
+        drawGlyphSize = Math.round((isMobile ? cellH + 3 : cellH + 4));
+
+        if (zBuf.length < totalCells) {
+          zBuf = new Float32Array(totalCells);
+          lumBuf = new Float32Array(totalCells);
+          hueBuf = new Float32Array(totalCells);
+        }
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+
+      // События мыши и клика
+      if (canHover) {
+        window.addEventListener(
+          "mousemove",
+          (e) => {
+            mouse.active = true;
+            mouse.px = e.clientX;
+            mouse.py = e.clientY;
+            mouse.nx = (e.clientX / Math.max(width, 1)) * 2 - 1;
+            mouse.ny = (e.clientY / Math.max(height, 1)) * 2 - 1;
+
+            if (prefersReducedMotion || document.hidden || !isUserEnabled || targetScroll > 0.9) return;
+
+            const nowMs = performance.now();
+            const dtMs = mouse.lastTimeMs ? Math.max(nowMs - mouse.lastTimeMs, 8) : 16;
+            const dist = mouse.lastPx > -9000 ? Math.hypot(e.clientX - mouse.lastPx, e.clientY - mouse.lastPy) : 0;
+            const speed = Math.min(dist / (dtMs / 16.67), 40);
+
+            if (dist >= 12 || trail.length === 0) {
+              trail.push({
+                x: e.clientX,
+                y: e.clientY,
+                time: simTime,
+                speed: 0.38 + (speed / 40) * 0.48
+              });
+              if (trail.length > CONFIG.trailMaxPoints) trail.shift();
+              mouse.lastPx = e.clientX;
+              mouse.lastPy = e.clientY;
+              mouse.lastTimeMs = nowMs;
+            }
+          },
+          { passive: true }
+        );
+
+        document.addEventListener("mouseleave", () => {
+          mouse.active = false;
+          mouse.nx = 0;
+          mouse.ny = 0;
+          mouse.lastPx = -9999;
+          mouse.lastPy = -9999;
+        });
+      }
+
+      window.addEventListener("mousedown", (e) => {
+        if (e.button !== 0 || isInteractiveUI(e.target)) return;
+        if (prefersReducedMotion || document.hidden || !isUserEnabled) return;
+
+        shockwaves.push({
+          x: e.clientX,
+          y: e.clientY,
+          startTime: simTime
+        });
+        if (shockwaves.length > CONFIG.shockwaveMaxCount) shockwaves.shift();
+      });
+
+      // Быстрый детерминированный хеш для перебора глитч-символов и мерцающих искр
+      const hashInt = (n) => {
+        let x = (n | 0) ^ 61 ^ ((n | 0) >>> 16);
+        x = x + (x << 3);
+        x = x ^ (x >>> 4);
+        x = Math.imul(x, 0x27d4eb2d);
+        x = x ^ (x >>> 15);
+        return (x >>> 0) / 4294967295;
+      };
+
+      // Направление основного света в 3D-сцене
+      const keyL = (() => {
+        const x = 0.42, y = -0.52, z = 0.74;
+        const l = Math.hypot(x, y, z);
+        return { x: x / l, y: y / l, z: z / l };
+      })();
+
+      // ----------------------------------------------------------------------
+      // ОТРИСОВКА КАДРА (ПРОХОД A: 3D-СКУЛЬПТУРА, ПРОХОД B: ВЕСЬ ЭКРАН)
+      // ----------------------------------------------------------------------
+      const render = (t) => {
+        smoothScroll += (targetScroll - smoothScroll) * 0.09;
+        if (Math.abs(targetScroll - smoothScroll) < 0.0005) smoothScroll = targetScroll;
+
+        const scrollClamped = Math.min(Math.max(smoothScroll, 0), 1);
+        const interactFade = Math.max(0, 1 - smoothstep(0.08, 0.78, scrollClamped));
+
+        // Плавная инерционная реакция 3D-поворота на курсор мыши
+        mouse.snx += (mouse.nx - mouse.snx) * 0.032;
+        mouse.sny += (mouse.ny - mouse.sny) * 0.032;
+
+        // Общая яркость: baseOpacity (~0.78) на Hero → ~0.20 при прокрутке вниз
+        const sceneOpacity = CONFIG.baseOpacity - scrollClamped * (CONFIG.baseOpacity - CONFIG.scrollMinOpacity);
+
+        // Очищаем просроченные точки шлейфа и волны клика
+        for (let i = trail.length - 1; i >= 0; i--) {
+          if (t - trail[i].time > CONFIG.trailLifetime) trail.splice(i, 1);
+        }
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          if (t - shockwaves[i].startTime > CONFIG.shockwaveLife) shockwaves.splice(i, 1);
+        }
+
+        // Чистим буферы 3D-скульптуры
+        zBuf.fill(0, 0, totalCells);
+
+        // --------------------------------------------------------------------
+        // ПРОХОД A: МАСШТАБНАЯ 3D-СКУЛЬПТУРА ИЗ ЖИДКОГО ШЁЛКА (ЗАКРУЧЕННЫЙ ТОР)
+        // --------------------------------------------------------------------
+        const ts = t * CONFIG.sculptureSpeed;
+        const rotA = ts * 0.62 + mouse.sny * 0.34 * interactFade + 0.55;
+        const rotB = ts * 0.85 + mouse.snx * 0.48 * interactFade;
+        const rotC = Math.sin(ts * 0.34) * 0.28;
+
+        const cosA = Math.cos(rotA), sinA = Math.sin(rotA);
+        const cosB = Math.cos(rotB), sinB = Math.sin(rotB);
+        const cosC = Math.cos(rotC), sinC = Math.sin(rotC);
+
+        // Динамический источник света от курсора перед скульптурой
+        const mLx = mouse.snx * 1.15;
+        const mLy = mouse.sny * 0.95;
+        const mLz = 0.85;
+        const mLen = Math.hypot(mLx, mLy, mLz);
+        const mlX = mLx / mLen, mlY = mLy / mLen, mlZ = mLz / mLen;
+        const mouseLightStrength = canHover && mouse.active ? 0.42 * interactFade : 0.10;
+
+        const thetaSteps = isMobile ? 136 : 210;
+        const phiSteps = isMobile ? 64 : 96;
+        const dTheta = (Math.PI * 2) / thetaSteps;
+        const dPhi = (Math.PI * 2) / phiSteps;
+
+        const K2 = 5.6; // дистанция камеры от центра 3D-формы
+        const scale = Math.min(width, height) * 0.46; // масштабный охват экрана
+        const k1x = (scale * K2) / cellW;
+        const k1y = (scale * K2) / cellH;
+        const centerCol = cols * 0.5;
+        const centerRow = rows * 0.5;
+
+        for (let ti = 0; ti < thetaSteps; ti++) {
+          const theta = ti * dTheta;
+          const cosT = Math.cos(theta);
+          const sinT = Math.sin(theta);
+
+          // Плавное дыхание большого радиуса тора (эффект лент жидкого шёлка)
+          const R = 2.08 + 0.34 * Math.sin(3 * theta - ts * 0.78) + 0.16 * Math.cos(2 * theta + ts * 0.48);
+
+          for (let pi = 0; pi < phiSteps; pi++) {
+            const phi = pi * dPhi;
+            const cosP = Math.cos(phi);
+            const sinP = Math.sin(phi);
+
+            // Волнообразные складки на сечении трубы
+            const foldWave1 = 3 * phi + 2 * theta - ts * 1.05;
+            const foldWave2 = 5 * phi - 3 * theta + ts * 0.65;
+            const r = 0.84 + 0.26 * Math.sin(foldWave1) + 0.13 * Math.cos(foldWave2);
+
+            // 3D-позиция точки в локальном пространстве тора
+            const circleX = R + r * cosP;
+            const circleY = r * sinP;
+            const x0 = circleX * cosT;
+            const y0 = circleY;
+            const z0 = circleX * sinT;
+
+            // 3D-нормаль с лёгкой модуляцией от складок шёлка
+            const foldTilt = 0.28 * Math.cos(foldWave1) - 0.16 * Math.sin(foldWave2);
+            const nx0 = cosP * cosT - sinP * foldTilt * cosT;
+            const ny0 = sinP + cosP * foldTilt;
+            const nz0 = cosP * sinT - sinP * foldTilt * sinT;
+
+            // Вращение Y (rotB) → X (rotA) → Z (rotC)
+            const x1 = x0 * cosB + z0 * sinB;
+            const z1 = -x0 * sinB + z0 * cosB;
+            const y2 = y0 * cosA - z1 * sinA;
+            const z2 = y0 * sinA + z1 * cosA;
+            const x3 = x1 * cosC - y2 * sinC;
+            const y3 = x1 * sinC + y2 * cosC;
+            const zCam = z2 + K2;
+            if (zCam <= 1.2) continue;
+
+            const ooz = 1 / zCam;
+            const col = (centerCol + k1x * ooz * x3) | 0;
+            const row = (centerRow + k1y * ooz * y3) | 0;
+            if (col < 0 || col >= cols || row < 0 || row >= rows) continue;
+
+            const idx = row * cols + col;
+            if (ooz <= zBuf[idx]) continue;
+
+            // Вращение нормали тем же преобразованием
+            const nx1 = nx0 * cosB + nz0 * sinB;
+            const nz1 = -nx0 * sinB + nz0 * cosB;
+            const ny2 = ny0 * cosA - nz1 * sinA;
+            const nz2 = ny0 * sinA + nz1 * cosA;
+            const nx3 = nx1 * cosC - ny2 * sinC;
+            const ny3 = nx1 * sinC + ny2 * cosC;
+            const nLen = Math.hypot(nx3, ny3, nz2) || 1;
+            const nx = nx3 / nLen;
+            const ny = ny3 / nLen;
+            const nz = nz2 / nLen;
+
+            // Диффузный ключевой свет + мощный Френель/Rim по краям + зеркальный блик
+            const diff = Math.max(0, nx * keyL.x + ny * keyL.y + nz * keyL.z);
+            const mDiff = Math.max(0, nx * mlX + ny * mlY + nz * mlZ) * mouseLightStrength;
+            const rim = Math.pow(Math.max(0, 1 - Math.abs(nz)), 2.05);
+
+            // Half-vector с камерой (0, 0, 1) для резких белых бликов на гранях
+            const hx = keyL.x;
+            const hy = keyL.y;
+            const hz = keyL.z + 1;
+            const hLen = Math.hypot(hx, hy, hz) || 1;
+            const spec = Math.pow(Math.max(0, (nx * hx + ny * hy + nz * hz) / hLen), 16);
+
+            const lum = Math.min(1, 0.16 + diff * 0.60 + rim * 0.52 + mDiff * 0.36 + spec * 0.66);
+
+            // Неоновая позиция в палитре (синий/кобальт → бирюзовый → фиолетово-розовый → белый)
+            let hue =
+              0.24 +
+              0.30 * Math.sin(theta * 2.0 + phi * 1.0 - ts * 0.42) +
+              rim * 0.36 +
+              mDiff * 0.22;
+            if (spec > 0.38) hue = 0.92 + spec * 0.14;
+            if (hue < 0) hue = 0;
+            if (hue > 1) hue = 1;
+
+            zBuf[idx] = ooz;
+            lumBuf[idx] = lum;
+            hueBuf[idx] = hue;
+
+            // Заполняем соседнюю ячейку по X на ближней стороне, чтобы не было «дырок»
+            if (col + 1 < cols && ooz > zBuf[idx + 1] && ooz > 0.19) {
+              zBuf[idx + 1] = ooz;
+              lumBuf[idx + 1] = lum * 0.96;
+              hueBuf[idx + 1] = hue;
+            }
+          }
+        }
+
+        // --------------------------------------------------------------------
+        // ПРОХОД B: ПОЛНОЭКРАННЫЙ РЕНДЕР ВСЕЙ СЕТКИ (100% ПЛОЩАДИ ЭКРАНА)
+        // --------------------------------------------------------------------
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = CONFIG.bgColor;
+        ctx.fillRect(0, 0, width, height);
+
+        const tf = t * CONFIG.fluidSpeed;
+        const aspect = width / height;
+        const hasTrail = trail.length > 0 && interactFade > 0.03;
+        const hasShock = shockwaves.length > 0;
+        const cursorR = CONFIG.cursorRadius;
+        const cursorRSq = cursorR * cursorR;
+        const maxShockR = Math.hypot(width, height) * 0.78;
+        const timeTick = Math.floor(t * 3.5);
+        const halfDraw = drawGlyphSize * 0.5;
+        const offsetX = cellW * 0.5;
+        const offsetY = cellH * 0.5;
+
+        for (let r = 0; r < rows; r++) {
+          const py = r * cellH + offsetY;
+          const v = r / rows - 0.5;
+
+          for (let c = 0; c < cols; c++) {
+            const px = c * cellW + offsetX;
+            const idx = r * cols + c;
+
+            let intensity = 0;
+            let hue = 0;
+            let isSculpture = zBuf[idx] > 0;
+            let isSpark = false;
+
+            if (isSculpture) {
+              intensity = lumBuf[idx];
+              hue = hueBuf[idx];
+            } else {
+              // Domain-warped космические волны вокруг 3D-скульптуры по всему экрану
+              const u = (c / cols - 0.5) * aspect;
+              const wx = u * 3.1 + 0.55 * Math.sin(v * 4.4 - tf * 1.1) + 0.32 * Math.cos(u * 2.7 + tf * 0.7);
+              const wy = v * 3.1 + 0.55 * Math.cos(u * 4.0 + tf * 0.9) + 0.32 * Math.sin(v * 3.0 - tf * 0.8);
+
+              const wave =
+                Math.sin(wx * 2.1 + wy * 1.4 - tf * 1.4) * 0.5 +
+                Math.cos(wx * 1.3 - wy * 2.3 + tf * 1.0) * 0.5;
+              const flow = (wave + 1) * 0.5; // [0, 1]
+
+              // Сочная плотность волн, без пустых прямоугольников и резких обрывов
+              intensity = Math.max(0, (flow - 0.16) * 0.68);
+              hue = Math.min(0.84, Math.max(0, 0.06 + flow * 0.62 + 0.12 * Math.sin(u * 1.8 - v * 1.5 + tf * 0.6)));
+
+              // Стабильные мягко мерцающие ASCII-искры на космическом фоне (без прыжков)
+              const spHash = hashInt(idx * 31);
+              if (spHash > 0.995 && intensity < 0.32) {
+                isSpark = true;
+                const twinkle = 0.30 + 0.70 * (0.5 + 0.5 * Math.sin(t * 0.85 + idx * 0.73));
+                intensity = (0.34 + (spHash - 0.995) * 65) * twinkle;
+                hue = spHash > 0.9982 ? 0.95 : (spHash > 0.997 ? 0.66 : 0.36);
+              }
+            }
+
+            // Интерактивный свет и затухающий шлейф от курсора
+            let cursorEnergy = 0;
+            if (hasTrail) {
+              for (let k = 0; k < trail.length; k++) {
+                const tp = trail[k];
+                const dx = px - tp.x;
+                const dy = py - tp.y;
+                const d2 = dx * dx + dy * dy;
+                if (d2 > cursorRSq) continue;
+
+                const ageNorm = (t - tp.time) / CONFIG.trailLifetime;
+                if (ageNorm < 0 || ageNorm >= 1) continue;
+
+                const falloff = 1 - Math.sqrt(d2) / cursorR;
+                const e = falloff * falloff * (1 - ageNorm) * tp.speed;
+                if (e > cursorEnergy) cursorEnergy = e;
+              }
+              cursorEnergy *= interactFade;
+            }
+
+            // Круговая световая волна-импульс при клике
+            let shockEnergy = 0;
+            if (hasShock) {
+              for (let k = 0; k < shockwaves.length; k++) {
+                const sw = shockwaves[k];
+                const age = t - sw.startTime;
+                if (age < 0 || age > CONFIG.shockwaveLife) continue;
+                const prog = age / CONFIG.shockwaveLife;
+                const ringR = prog * maxShockR;
+                const ringW = 46 + prog * 48;
+                const dist = Math.hypot(px - sw.x, py - sw.y);
+                const band = 1 - Math.abs(dist - ringR) / ringW;
+                if (band > 0) {
+                  const e = band * band * (1 - prog * 0.72);
+                  if (e > shockEnergy) shockEnergy = e;
+                }
+              }
+            }
+
+            const boost = Math.min(cursorEnergy + shockEnergy * 1.15, 1.45);
+            intensity = Math.min(1, intensity + boost * 0.62);
+
+            if (intensity < 0.08 && !isSpark) continue;
+
+            // Выбор символа (редкий деликатный перебор только при сильной активации)
+            let gIdx;
+            if (boost > 0.50) {
+              gIdx = glitchIndices[(Math.floor(hashInt(idx + timeTick * 19) * glitchLen))];
+            } else if (isSpark) {
+              gIdx = sparkIndices[idx % sparkIndices.length];
+            } else {
+              const rIdx = Math.min(rampLen - 1, Math.floor(intensity * rampLen));
+              gIdx = rampIndices[rIdx];
+            }
+            if (gIdx < 0) continue;
+
+            // Выбор цвета из 14 неоновых уровней
+            let tierIdx;
+            if (boost > 0.78) {
+              tierIdx = 13; // мягкий светлый блик
+            } else if (boost > 0.36) {
+              tierIdx = (c + r) % 2 === 0 ? 5 : 8; // бирюзовый / фиолетовый неон
+            } else if (isSculpture) {
+              tierIdx = Math.min(tierCount - 1, Math.max(0, Math.floor(hue * tierCount)));
+            } else {
+              tierIdx = Math.min(tierCount - 1, Math.max(0, Math.floor(hue * (tierCount - 2))));
+            }
+
+            // Прозрачность с плавным приглушением при скролле вниз (~0.20)
+            const baseAlpha = isSculpture
+              ? 0.40 + intensity * 0.54
+              : (isSpark ? 0.72 : 0.22 + intensity * 0.58);
+            const alpha = Math.min(1, (baseAlpha + boost * 0.30) * sceneOpacity);
+            if (alpha < 0.03) continue;
+
+            let drawX = px - halfDraw;
+            let drawY = py - halfDraw;
+            if (shockEnergy > 0.2) {
+              drawX += Math.sin(t * 6 + c * 0.7 + r * 0.9) * shockEnergy * 0.8;
+            }
+
+            ctx.globalAlpha = alpha;
+            ctx.drawImage(
+              glyphAtlas,
+              gIdx * atlasCell,
+              tierIdx * atlasCell,
+              atlasCell,
+              atlasCell,
+              drawX,
+              drawY,
+              drawGlyphSize,
+              drawGlyphSize
+            );
+          }
+        }
+
+        ctx.globalAlpha = 1;
+      };
+
+      // ----------------------------------------------------------------------
+      // ЦИКЛ АНИМАЦИИ (~26 FPS), АВТОПАУЗА И КНОПКА «ASCII: ВКЛ / ВЫКЛ»
+      // ----------------------------------------------------------------------
+      const frameInterval = 1000 / CONFIG.targetFps;
+      let isUserEnabled = !prefersReducedMotion;
+      let isRunning = false;
+      let rafId = null;
+      let lastFrameTime = 0;
+      let lastTickTime = 0;
+
+      const updateToggleUI = () => {
+        if (!toggleBtn || !toggleLabel) return;
+        toggleBtn.setAttribute("aria-pressed", String(isUserEnabled));
+        toggleLabel.textContent = isUserEnabled ? "ASCII: ВКЛ" : "ASCII: ВЫКЛ";
+      };
+
+      const loop = (now) => {
+        if (!isRunning || !isUserEnabled || document.hidden) {
+          rafId = null;
+          return;
+        }
+        rafId = requestAnimationFrame(loop);
+
+        if (!lastFrameTime) {
+          lastFrameTime = now;
+          lastTickTime = now;
+        }
+
+        const elapsed = now - lastFrameTime;
+        if (elapsed < frameInterval) return;
+
+        const dt = Math.min((now - lastTickTime) / 1000, 0.08);
+        lastFrameTime = now - (elapsed % frameInterval);
+        lastTickTime = now;
+        simTime += dt;
+
+        render(simTime);
+      };
+
+      const startLoop = () => {
+        if (rafId || !isUserEnabled || document.hidden) return;
+        isRunning = true;
+        lastFrameTime = 0;
+        lastTickTime = 0;
+        rafId = requestAnimationFrame(loop);
+      };
+
+      const stopLoop = () => {
+        isRunning = false;
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      };
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", () => {
+          isUserEnabled = !isUserEnabled;
+          updateToggleUI();
+          if (isUserEnabled) {
+            startLoop();
+          } else {
+            stopLoop();
+          }
+        });
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          stopLoop();
+        } else if (isUserEnabled) {
+          startLoop();
+        }
+      });
+
+      let resizeTimer = null;
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          resize();
+          render(simTime);
+        }, 120);
+      });
+
+      // Инициализация
+      bakeAtlas();
+      resize();
+      render(simTime);
+      updateToggleUI();
+
+      // Перезапекаем атлас после загрузки JetBrains Mono
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          bakeAtlas();
+          if (!isRunning) render(simTime);
+        });
+      }
+
+      if (prefersReducedMotion) {
+        window.addEventListener(
+          "scroll",
+          () => {
+            smoothScroll = targetScroll;
+            render(0);
+          },
+          { passive: true }
+        );
+      } else {
+        startLoop();
+      }
+    })();
+  </script>
+
+  <!-- ========================================================================
+       СКРИПТ: ПЕРЕКЛЮЧАТЕЛЬ RU/EN, ЖИВАЯ СТАТИСТИКА GITHUB И SCROLL REVEAL
+       ======================================================================== -->
+  <script>
+    (function () {
+      // ----------------------------------------------------------------------
+      // 1. ВСТРОЕННЫЙ ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКОВ (RU / EN)
+      // ----------------------------------------------------------------------
+      const I18N = {
+        ru: {
+          "nav.projects": "ПРОЕКТЫ",
+          "nav.about": "ОБО МНЕ",
+          "nav.process": "КАК РАБОТАЮ",
+          "nav.contact": "Написать",
+          "hero.subtitle": "Софт, который я создаю вместе с ИИ.<br />Бесплатные аналоги платных программ — из идеи, а не из шаблона.",
+          "hero.scrollLabel": "Перейти к проектам",
+          "projects.title": "мои проекты",
+          "wp.mock.parallax": "параллакс",
+          "wp.mock.autopause": "автопауза",
+          "wp.mock.scenes": "15 HTML-сцен",
+          "wp.desc": "Бесплатный аналог Wallpaper Engine. 15 HTML-сцен, Live Photo с 2.5D-параллаксом и игровой режим.",
+          "wp.downloadPrefix": "Скачать",
+          "wp.statsTitle": "Звёзды и скачивания на GitHub",
+          "ws.eyebrow": "онлайн-каталог",
+          "ws.desc": "Открытая мастерская живых обоев на базе GitHub: загрузка в 1 клик, обложки, теги и категории.",
+          "ws.link": "Открыть каталог →",
+          "soon.eyebrow": "в разработке",
+          "soon.title": "Скоро новый проект",
+          "soon.desc": "Новая бесплатная утилита для Windows — следи за обновлениями и релизами на моём GitHub.",
+          "about.title": "обо мне",
+          "about.intro": "Я wellyeah, мне 16 лет. Ковыряюсь в разработке как хобби с 2020 года и воплощаю идеи вместе с Google Antigravity. Люблю брать популярные платные программы и делать их бесплатные, чистые аналоги для Windows.",
+          "about.r1.title": "десктоп-софт",
+          "about.r1.desc": "Нативные программы для Windows 10/11 с тёмным UI и низкой нагрузкой на ПК",
+          "about.r2.title": "веб и визуал",
+          "about.r2.desc": "Интерактивные сцены на Canvas, WebView2, плавные анимации и чистый интерфейс",
+          "about.r3.title": "ии-разработка",
+          "about.r3.desc": "Выступаю режиссёром и тестировщиком: продумываю логику и довожу проекты до релиза",
+          "about.r4.title": "сборка и релизы",
+          "about.r4.desc": "Полноценные автономные установщики и открытый исходный код для всех",
+          "about.r5.title": "своя идея",
+          "about.r5.desc": "Есть мысль, какую платную прогу стоит сделать бесплатной? Напиши — обсудим",
+          "about.r5.cta": "написать →",
+          "process.title": "как я работаю",
+          "process.s1.title": "Идея",
+          "process.s1.desc": "Нахожу полезную платную программу или неудобную задачу и придумываю, как сделать лёгкий бесплатный аналог.",
+          "process.s2.title": "Прототип",
+          "process.s2.desc": "Продумываю чистый тёмный интерфейс и собираю рабочий фундамент вместе с Google Antigravity.",
+          "process.s3.title": "Полировка",
+          "process.s3.desc": "Лично тестирую каждую мелочь, ловлю баги, добавляю плавность и убираю лишнюю нагрузку на ПК.",
+          "process.s4.title": "Релиз",
+          "process.s4.desc": "Собираю удобный установщик и выкладываю проект в открытый доступ на GitHub для всех.",
+          "facts.1": "с 2020 года",
+          "facts.2": "полностью бесплатно",
+          "facts.3": "открытый код",
+          "facts.4": "без рекламы",
+          "contact.title": "есть идея?",
+          "contact.subtitle": "Напиши, если есть идея для нового софта, фичи в WellPaper или просто пообщаться.",
+          "contact.discord": "Написать в Discord ↗",
+          "contact.download": "Скачать WellPaper ↗",
+          "ascii.on": "ASCII: ВКЛ",
+          "ascii.off": "ASCII: ВЫКЛ",
+          "ascii.aria": "Пауза или запуск 3D ASCII-фона"
+        },
+        en: {
+          "nav.projects": "PROJECTS",
+          "nav.about": "ABOUT",
+          "nav.process": "PROCESS",
+          "nav.contact": "Contact",
+          "hero.subtitle": "Software I build together with AI.<br />Free alternatives to paid apps — born from ideas, not templates.",
+          "hero.scrollLabel": "Jump to projects",
+          "projects.title": "my projects",
+          "wp.mock.parallax": "parallax",
+          "wp.mock.autopause": "auto-pause",
+          "wp.mock.scenes": "15 HTML scenes",
+          "wp.desc": "A free Wallpaper Engine alternative. 15 HTML scenes, Live Photo with 2.5D parallax, and Game Mode.",
+          "wp.downloadPrefix": "Download",
+          "wp.statsTitle": "GitHub stars and downloads",
+          "ws.eyebrow": "online catalog",
+          "ws.desc": "An open GitHub-powered live wallpaper workshop: 1-click installs, previews, tags, and categories.",
+          "ws.link": "Browse catalog →",
+          "soon.eyebrow": "in development",
+          "soon.title": "New project soon",
+          "soon.desc": "Another free Windows utility is on the way — follow updates and releases on my GitHub.",
+          "about.title": "about me",
+          "about.intro": "I'm wellyeah, 16 years old. Coding has been my hobby since 2020, and I bring ideas to life with Google Antigravity. I love taking popular paid tools and turning them into free, clean Windows alternatives.",
+          "about.r1.title": "desktop software",
+          "about.r1.desc": "Native Windows 10/11 apps with dark UI and low system footprint",
+          "about.r2.title": "web & visuals",
+          "about.r2.desc": "Interactive Canvas scenes, WebView2, smooth animations, and clean interfaces",
+          "about.r3.title": "ai development",
+          "about.r3.desc": "I act as director and tester: shaping the logic and polishing every release",
+          "about.r4.title": "builds & releases",
+          "about.r4.desc": "Standalone installers and open source code available to everyone",
+          "about.r5.title": "your idea",
+          "about.r5.desc": "Got a paid app that should have a free alternative? Reach out and let's talk",
+          "about.r5.cta": "say hi →",
+          "process.title": "how i work",
+          "process.s1.title": "Idea",
+          "process.s1.desc": "I spot a useful paid tool or annoying task and figure out how to build a lightweight free alternative.",
+          "process.s2.title": "Prototype",
+          "process.s2.desc": "I design a clean dark interface and build the working foundation together with Google Antigravity.",
+          "process.s3.title": "Polish",
+          "process.s3.desc": "I personally test every detail, squash bugs, tune smoothness, and trim unnecessary CPU/RAM load.",
+          "process.s4.title": "Release",
+          "process.s4.desc": "I package an easy installer and ship the project open source on GitHub for everyone.",
+          "facts.1": "since 2020",
+          "facts.2": "completely free",
+          "facts.3": "open source",
+          "facts.4": "ad-free",
+          "contact.title": "got an idea?",
+          "contact.subtitle": "Drop a message if you have an idea for a new app, a WellPaper feature, or just want to chat.",
+          "contact.discord": "Message on Discord ↗",
+          "contact.download": "Download WellPaper ↗",
+          "ascii.on": "ASCII: ON",
+          "ascii.off": "ASCII: OFF",
+          "ascii.aria": "Pause or resume 3D ASCII background"
+        }
+      };
+
+      const LANG_KEY = "wellyeah-lang";
+      let currentLang = "ru";
+      let latestVersion = "v1.1";
+
+      const langToggleBtn = document.getElementById("langToggleBtn");
+      const heroScrollBtn = document.getElementById("heroScrollBtn");
+      const wellpaperMeta = document.getElementById("wellpaperMeta");
+      const wellpaperStats = document.getElementById("wellpaperStats");
+      const wellpaperDownloadLink = document.getElementById("wellpaperDownloadLink");
+      const asciiToggleBtn = document.getElementById("asciiToggleBtn");
+      const asciiToggleLabel = document.getElementById("asciiToggleLabel");
+
+      const syncAsciiText = () => {
+        if (!asciiToggleBtn || !asciiToggleLabel) return;
+        const dict = I18N[currentLang];
+        const isEnabled = asciiToggleBtn.getAttribute("aria-pressed") !== "false";
+        const desired = isEnabled ? dict["ascii.on"] : dict["ascii.off"];
+        if (asciiToggleLabel.textContent !== desired) {
+          asciiToggleLabel.textContent = desired;
+        }
+        asciiToggleBtn.setAttribute("aria-label", dict["ascii.aria"]);
+      };
+
+      const syncWellpaperVersionText = () => {
+        const dict = I18N[currentLang];
+        if (wellpaperMeta) {
+          wellpaperMeta.textContent = `${latestVersion} · Windows 10/11`;
+        }
+        if (wellpaperDownloadLink) {
+          wellpaperDownloadLink.textContent = `${dict["wp.downloadPrefix"]} ${latestVersion} →`;
+        }
+        if (wellpaperStats) {
+          wellpaperStats.title = dict["wp.statsTitle"];
+        }
+      };
+
+      const applyLanguage = (lang) => {
+        currentLang = lang === "en" ? "en" : "ru";
+        const dict = I18N[currentLang];
+
+        document.documentElement.lang = currentLang;
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key] !== undefined) {
+            el.textContent = dict[key];
+          }
+        });
+
+        document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+          const key = el.getAttribute("data-i18n-html");
+          if (dict[key] !== undefined) {
+            el.innerHTML = dict[key];
+          }
+        });
+
+        if (heroScrollBtn) {
+          heroScrollBtn.setAttribute("aria-label", dict["hero.scrollLabel"]);
+        }
+
+        if (langToggleBtn) {
+          langToggleBtn.querySelectorAll("[data-lang-opt]").forEach((opt) => {
+            opt.classList.toggle("is-active", opt.getAttribute("data-lang-opt") === currentLang);
+          });
+        }
+
+        syncWellpaperVersionText();
+        syncAsciiText();
+      };
+
+      const getInitialLang = () => {
+        try {
+          const saved = localStorage.getItem(LANG_KEY);
+          if (saved === "ru" || saved === "en") return saved;
+        } catch (_) {}
+        const browserLang = (navigator.language || navigator.userLanguage || "en").toLowerCase();
+        return browserLang.startsWith("ru") ? "ru" : "en";
+      };
+
+      if (langToggleBtn) {
+        langToggleBtn.addEventListener("click", () => {
+          const next = currentLang === "ru" ? "en" : "ru";
+          try {
+            localStorage.setItem(LANG_KEY, next);
+          } catch (_) {}
+          applyLanguage(next);
+        });
+      }
+
+      // Наблюдаем за aria-pressed кнопки паузы ASCII, чтобы не трогать её основной скрипт
+      if (asciiToggleBtn && "MutationObserver" in window) {
+        const btnObserver = new MutationObserver(() => {
+          syncAsciiText();
+        });
+        btnObserver.observe(asciiToggleBtn, { attributes: true, attributeFilter: ["aria-pressed"] });
+      }
+
+      applyLanguage(getInitialLang());
+
+      // ----------------------------------------------------------------------
+      // 2. ЖИВАЯ СТАТИСТИКА WELLPAPER ИЗ ПУБЛИЧНОГО GITHUB API (С FALLBACK)
+      // ----------------------------------------------------------------------
+      const loadWellpaperStats = async () => {
+        try {
+          const [repoRes, releasesRes] = await Promise.allSettled([
+            fetch("https://api.github.com/repos/wellyeahhh/WellPaper", {
+              headers: { Accept: "application/vnd.github+json" }
+            }),
+            fetch("https://api.github.com/repos/wellyeahhh/WellPaper/releases", {
+              headers: { Accept: "application/vnd.github+json" }
+            })
+          ]);
+
+          let stars = null;
+          let downloads = null;
+
+          if (repoRes.status === "fulfilled" && repoRes.value.ok) {
+            const repoData = await repoRes.value.json();
+            if (typeof repoData.stargazers_count === "number") {
+              stars = repoData.stargazers_count;
+            }
+          }
+
+          if (releasesRes.status === "fulfilled" && releasesRes.value.ok) {
+            const releases = await releasesRes.value.json();
+            if (Array.isArray(releases) && releases.length > 0) {
+              let sum = 0;
+              for (const rel of releases) {
+                if (Array.isArray(rel.assets)) {
+                  for (const asset of rel.assets) {
+                    if (typeof asset.download_count === "number") {
+                      sum += asset.download_count;
+                    }
+                  }
+                }
+              }
+              downloads = sum;
+
+              const rawTag = releases[0].tag_name;
+              if (typeof rawTag === "string" && rawTag.trim()) {
+                const clean = rawTag.trim();
+                latestVersion = clean.startsWith("v") ? clean : `v${clean}`;
+                syncWellpaperVersionText();
+              }
+            }
+          }
+
+          if (wellpaperStats && (stars !== null || downloads !== null)) {
+            const parts = [];
+            if (stars !== null) parts.push(`★ ${stars.toLocaleString("en-US")}`);
+            if (downloads !== null) parts.push(`⬇ ${downloads.toLocaleString("en-US")}`);
+            wellpaperStats.textContent = parts.join(" · ");
+            wellpaperStats.title = I18N[currentLang]["wp.statsTitle"];
+            wellpaperStats.hidden = false;
+          }
+        } catch (_) {
+          // Тихий fallback: при ошибке сети/лимита остаётся стандартная подпись v1.1 · Windows 10/11
+        }
+      };
+
+      loadWellpaperStats();
+
+      // ----------------------------------------------------------------------
+      // 3. КИНЕМАТОГРАФИЧНОЕ ПОЯВЛЕНИЕ БЛОКОВ ПРИ ПРОКРУТКЕ
+      // ----------------------------------------------------------------------
+      const revealEls = document.querySelectorAll(".reveal");
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+        revealEls.forEach((el) => {
+          el.classList.add("is-visible");
+          el.classList.remove("is-staggered");
+        });
+      } else {
+        const revealObserver = new IntersectionObserver(
+          (entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              const el = entry.target;
+              el.classList.add("is-visible");
+              obs.unobserve(el);
+              // Снимаем задержку после завершения появления, чтобы :hover срабатывал мгновенно
+              setTimeout(() => {
+                el.classList.remove("is-staggered");
+              }, 900);
+            });
+          },
+          { threshold: 0.05, rootMargin: "0px 0px -20px 0px" }
+        );
+
+        revealEls.forEach((el) => revealObserver.observe(el));
+      }
+    })();
+  </script>
+</body>
+</html>
