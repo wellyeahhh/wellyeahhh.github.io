@@ -1321,12 +1321,12 @@
                    2) Раскомментируйте строку <img> ниже и удалите блок <div class="mock-win ...">.
               -->
               <div class="fan-layer fan-layer--center">
-                <!-- <img src="wellpaper-preview.png" alt="Скриншот WellPaper 1.2" class="fan-layer__img" /> -->
+                <!-- <img src="wellpaper-preview.png" alt="Скриншот WellPaper 1.3.0" class="fan-layer__img" /> -->
                 <div class="mock-win mock-win--cyan">
-                  <div class="mock-win__bar"><span id="wellpaperMockVersion">WELLPAPER 1.2</span><div class="mock-win__dots"><span></span><span></span><span></span></div></div>
+                  <div class="mock-win__bar"><span id="wellpaperMockVersion">WELLPAPER 1.3.0</span><div class="mock-win__dots"><span></span><span></span><span></span></div></div>
                   <div class="mock-win__hero">
                     <div class="mock-win__label">WellPaper</div>
-                    <div class="mock-win__sub" data-i18n="wp.mock.scenes">ASCII-обои · Режим ASCII для видео</div>
+                    <div class="mock-win__sub" data-i18n="wp.mock.scenes">Мастерская · 8 стилей часов · ASCII-движок</div>
                   </div>
                   <div class="mock-win__bar-row"><span></span><span></span><span></span></div>
                 </div>
@@ -1335,15 +1335,15 @@
 
             <div class="project-card__body">
               <div class="project-card__meta">
-                <span class="project-card__eyebrow" id="wellpaperMeta">v1.2 · Windows 10/11</span>
+                <span class="project-card__eyebrow" id="wellpaperMeta">v1.3.0 · Windows 10/11</span>
                 <span class="project-card__stats" id="wellpaperStats" hidden></span>
               </div>
               <h3 class="project-card__title">WellPaper</h3>
               <p class="project-card__desc" data-i18n="wp.desc">
-                Бесплатный аналог Wallpaper Engine. 4 интерактивные ASCII-сцены (реагируют на мышь и клики), перевод любых видео в ASCII за 1 клик, 2.5D-параллакс и автопауза в играх.
+                Бесплатный аналог Wallpaper Engine. Встроенная Мастерская в 1 клик, 8 стилей живых часов, перевод любых видео в ASCII, видеофильтры и автопауза в играх (~180 МБ ОЗУ).
               </p>
               <div class="project-card__links">
-                <a href="https://github.com/wellyeahhh/WellPaper/releases/download/1.2/WellPaper_Setup_1.2.exe" target="_blank" rel="noopener noreferrer" class="project-link" id="wellpaperDownloadLink">Скачать v1.2 →</a>
+                <a href="https://github.com/wellyeahhh/WellPaper/releases/download/1.3.0/WellPaper_Setup_1.3.0.exe" target="_blank" rel="noopener noreferrer" class="project-link" id="wellpaperDownloadLink">Скачать v1.3.0 →</a>
                 <a href="https://github.com/wellyeahhh/WellPaper" target="_blank" rel="noopener noreferrer" class="project-link project-link--muted">GitHub ↗</a>
               </div>
             </div>
@@ -2269,8 +2269,8 @@
           "projects.title": "мои проекты",
           "wp.mock.parallax": "параллакс",
           "wp.mock.autopause": "автопауза",
-          "wp.mock.scenes": "ASCII-обои · Режим ASCII для видео",
-          "wp.desc": "Бесплатный аналог Wallpaper Engine. 4 интерактивные ASCII-сцены (реагируют на мышь и клики), перевод любых видео в ASCII за 1 клик, 2.5D-параллакс и автопауза в играх.",
+          "wp.mock.scenes": "Мастерская · 8 стилей часов · ASCII-движок",
+          "wp.desc": "Бесплатный аналог Wallpaper Engine. Встроенная Мастерская в 1 клик, 8 стилей живых часов, перевод любых видео в ASCII, видеофильтры и автопауза в играх (~180 МБ ОЗУ).",
           "wp.downloadPrefix": "Скачать",
           "wp.statsTitle": "Звёзды и скачивания на GitHub",
           "ws.eyebrow": "онлайн-каталог",
@@ -2324,8 +2324,8 @@
           "projects.title": "my projects",
           "wp.mock.parallax": "parallax",
           "wp.mock.autopause": "auto-pause",
-          "wp.mock.scenes": "ASCII Wallpapers · Video-to-ASCII",
-          "wp.desc": "Free Wallpaper Engine alternative. 4 interactive ASCII scenes, real-time ASCII mode for any MP4 video, 2.5D parallax, and auto-pause in games.",
+          "wp.mock.scenes": "Workshop · 8 Clock Styles · ASCII Engine",
+          "wp.desc": "Free Wallpaper Engine alternative. Built-in 1-click Workshop, 8 live clock styles, real-time video-to-ASCII mode, video filters, and auto-pause in games (~180 MB RAM).",
           "wp.downloadPrefix": "Download",
           "wp.statsTitle": "GitHub stars and downloads",
           "ws.eyebrow": "online catalog",
@@ -2373,7 +2373,7 @@
 
       const LANG_KEY = "wellyeah-lang";
       let currentLang = "ru";
-      let latestVersion = "v1.2";
+      let latestVersion = "v1.3.0";
 
       const langToggleBtn = document.getElementById("langToggleBtn");
       const heroScrollBtn = document.getElementById("heroScrollBtn");
@@ -2541,7 +2541,7 @@
             wellpaperStats.hidden = false;
           }
         } catch (_) {
-          // Тихий fallback: при ошибке сети/лимита остаётся стандартная подпись v1.2 · Windows 10/11
+          // Тихий fallback: при ошибке сети/лимита остаётся стандартная подпись v1.3.0 · Windows 10/11
         }
       };
 
